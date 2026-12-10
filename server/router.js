@@ -11,10 +11,8 @@ const router = (app) => {
 
     app.get('/logout', mid.requiresLogin, controllers.Account.logout);
 
-    //havent removed domo stuff yet
-    app.get('/maker', mid.requiresLogin, controllers.Domo.makerPage);
-    app.post('/maker', mid.requiresLogin, controllers.Domo.makeDomo);
-    app.get('/getDomos', mid.requiresLogin, controllers.Domo.getDomos);
+    app.get('/wordGame', mid.requiresLogin, controllers.Puzzle.puzzlePage);
+    app.get('/about', mid.requiresLogin, controllers.Puzzle.aboutPage);
 
     //puzzle
     app.post('/createPuzzle', mid.requiresLogin, controllers.Puzzle.createPuzzle);
@@ -24,9 +22,9 @@ const router = (app) => {
     app.post('/startRandomGame', mid.requiresLogin, controllers.Game.startRandomGame);
     app.post('/checkRandomGuess', mid.requiresLogin, controllers.Game.checkRandomGuess);
 
-    app.get('/about', mid.requiresLogin, controllers.Domo.aboutPage);
-
     app.get('/', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
+    
+    app.use(controllers.Puzzle.notFoundPage);
 };
 
 module.exports = router;

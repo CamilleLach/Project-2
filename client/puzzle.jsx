@@ -2,7 +2,30 @@
 const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
-const helper = require('./helper.js');
+
+//makes a word all upper case and removes blank space
+const normalizeWord = (word) => word.trim().toUpperCase();
+
+//checks whether a word contains exactly 5 letters
+const isValidWord = (word) => {
+    return typeof word === 'string'
+        && /^[A-Za-z]{5}$/.test(word.trim());
+};
+
+//sends a POST request and returns the response and its data
+const sendPost = async (url, body = {}) => {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    return { response, data };
+};
 
 //Form for creating a new puzzle
 const PuzzleForm = (props) => {
@@ -17,26 +40,18 @@ const PuzzleForm = (props) => {
         const isPublic = e.target.querySelector('#isPublic').checked;
 
         //checks that the word contains exactly 5 letters
-        if (!/^[A-Za-z]{5}$/.test(word.trim())) {
+        if (!isValidWord(word)) {
             setMessage('Please enter exactly five letters.');
             return;
         }
 
         try {
             //sends new puzzle information to the server
-            const response = await fetch('/createPuzzle', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title,
-                    word,
-                    isPublic,
-                }),
+            const { response, data } = await sendPost('/createPuzzle', {
+                title,
+                word: normalizeWord(word),
+                isPublic,
             });
-
-            const data = await response.json();
 
             if (response.ok) {
                 setMessage('Puzzle created successfully!'); //display success message
@@ -189,29 +204,24 @@ const PuzzleGame = (props) => {
         e.preventDefault();
 
         //validates guess
-        if (!/^[A-Za-z]{5}$/.test(guess)) {
-            setMessage('Please enter exactly five letters');
+        if (!isValidWord(guess)) {
+            setMessage('Please enter exactly five letters.');
             return;
         }
 
-        try {
-            const response = await fetch('/checkGuess', { //send request to checkGuess
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    puzzleId: props.puzzle._id,
-                    guess,
-                }),
-            });
+        const wordGuess = normalizeWord(guess);
 
-            const data = await response.json();
+        try {
+            //send the guess to the server
+            const { response, data } = await sendPost('/checkGuess', {
+                puzzleId: props.puzzle._id,
+                guess: wordGuess,
+            });
 
             if (response.ok) {
                 //array of all guesses
                 const newGuesses = [...guesses, { // ... copy elements from existing array into a new array
-                    word: guess.toUpperCase(),
+                    word: wordGuess,
                     result: data.result, //adding new guess and results
                 }];
 
@@ -282,11 +292,8 @@ const RandomPuzzle = () => {
     //start new random game
     const startGame = async () => {
         try {
-            const response = await fetch('/startRandomGame', {
-                method: 'POST',
-            });
-
-            const data = await response.json();
+            //ra new random game from the server
+            const { response, data } = await sendPost('/startRandomGame');
 
             if (!response.ok) {
                 setMessage(data.error || 'Could not start a game.');
@@ -310,13 +317,13 @@ const RandomPuzzle = () => {
     const handleGuess = async (e) => {
         e.preventDefault();
 
-        const wordGuess = guess.trim().toUpperCase();
-
-        //make sure the guess is exactly five letters
-        if (!/^[A-Z]{5}$/.test(wordGuess)) {
+        //validates and normalizes guess
+        if (!isValidWord(guess)) {
             setMessage('Please enter exactly five letters.');
             return;
         }
+
+        const wordGuess = normalizeWord(guess);
 
         //prevent guessing if there is no game or it is finished
         if (!game || game.completed) {
@@ -324,18 +331,11 @@ const RandomPuzzle = () => {
         }
 
         try {
-            const response = await fetch('/checkRandomGuess', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    gameId: game._id,
-                    guess: wordGuess,
-                }),
+            //send guess to the server
+            const { response, data } = await sendPost('/checkRandomGuess', {
+                gameId: game._id,
+                guess: wordGuess,
             });
-
-            const data = await response.json();
 
             if (!response.ok) {
                 setMessage(data.error || 'Could not check guess.');

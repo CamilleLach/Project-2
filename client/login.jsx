@@ -52,7 +52,7 @@ const LoginWindow = () => {
             method="POST"
             className="mainForm"
         >
-            <label htmlFor="username">Username: </label>
+            <label htmlFor="user">Username: </label>
             <input id="user" type="text" name="username" placeholder="username" />
 
             <label htmlFor="pass">Password: </label>
@@ -74,7 +74,7 @@ const SignupWindow = () => {
             method="POST"
             className="mainForm"
         >
-            <label htmlFor="username">Username: </label>
+            <label htmlFor="user">Username: </label>
             <input id="user" type="text" name="username" placeholder="username" />
 
             <label htmlFor="pass">Password: </label>

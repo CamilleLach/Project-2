@@ -1,9 +1,10 @@
 const models = require('../models');
 const wordList = require('../wordList');
 const { checkWord } = require('../wordleLogic');
-const mongoose = require('mongoose');
+const { validateGuess } = require('../validation');
 
 const { Game } = models;
+
 
 
 //starts a new random game. selects a random word and saves it to MongoDB
@@ -44,20 +45,11 @@ const startRandomGame = async (req, res) => {
 const checkRandomGuess = async (req, res) => {
     const { gameId, guess } = req.body;
 
-    //check validity
-    if (!gameId || !guess || typeof guess !== 'string') {
-        return res.status(400).json({ error: 'Game ID and guess are required' });
-    }
+    //validate game id and guess
+    const { error, wordGuess } = validateGuess(gameId, guess);
 
-    const wordGuess = guess.trim().toUpperCase(); // Trim and make uppercase
-
-    //check if it contains exactly 5 letters
-    if (!/^[A-Z]{5}$/.test(wordGuess)) {
-        return res.status(400).json({ error: 'Guess must contain exactly five letters' });
-    }
-
-    if (!mongoose.isValidObjectId(gameId)) {
-        return res.status(400).json({ error: 'Invalid game ID' });
+    if (error) {
+        return res.status(400).json({ error });
     }
 
     try {

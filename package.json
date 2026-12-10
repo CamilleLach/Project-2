@@ -1,7 +1,7 @@
 {
-  "name": "domomaker",
+  "name": "wordgame",
   "version": "1.0.0",
-  "description": "A Simple Login Example using Node.js, Mongo and Redis",
+  "description": "A web app for making and playing word games",
   "main": "./server/app.js",
   "scripts": {
     "webpack": "webpack",
@@ -31,7 +31,6 @@
     "helmet": "^8.1.0",
     "mongoose": "^8.19.3",
     "redis": "^5.12.1",
-    "serve-favicon": "^2.5.1",
     "underscore": "^1.13.7"
   },
   "devDependencies": {

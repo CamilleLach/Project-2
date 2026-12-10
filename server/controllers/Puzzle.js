@@ -1,9 +1,14 @@
 
 const models = require('../models');
-const mongoose = require('mongoose');
-
 const { Puzzle } = models;
 const { checkWord } = require('../wordleLogic');
+const { normalizeWord, isValidWord, validateGuess } = require('../validation');
+const puzzlePage = (req, res) => res.render('app'); //renders main page
+const aboutPage = (req, res) => res.render('about'); //renders about page
+//displays the 404 page when a page doesnt exist
+const notFoundPage = (req, res) => {
+    return res.status(404).render('404');
+};
 
 
 //gets all puzzles from logged in user
@@ -25,20 +30,11 @@ const getMyPuzzles = async (req, res) => {
 const checkGuess = async (req, res) => {
     const { puzzleId, guess } = req.body;
 
-    //check validity
-    if (!puzzleId || !guess || typeof guess !== 'string') {
-        return res.status(400).json({ error: 'Puzzle ID and guess are required' });
-    }
+    //validate puzzle id and guess
+    const { error, wordGuess } = validateGuess(puzzleId, guess);
 
-    const wordGuess = guess.trim().toUpperCase(); //trim and make all uppercase
-
-    //check if it contains exactly 5 letters
-    if (!/^[A-Z]{5}$/.test(wordGuess)) {
-        return res.status(400).json({ error: 'Guess must contain exactly five letters' });
-    }
-
-    if (!mongoose.isValidObjectId(puzzleId)) {
-        return res.status(400).json({ error: 'Invalid puzzle ID' });
+    if (error) {
+        return res.status(400).json({ error });
     }
 
     try {
@@ -73,18 +69,15 @@ const checkGuess = async (req, res) => {
 
 //creates a 5 letter word puzzle
 const createPuzzle = async (req, res) => {
-    if (!req.body.word || typeof req.body.word !== 'string') {
-        return res.status(400).json({ error: 'A five letter word is required.' });
-    }
-
-    const word = req.body.word.trim().toUpperCase(); //all uppercase
-
-    //test if the word is exactly 5 letters long and contains only uppercase letters
-    if (!/^[A-Z]{5}$/.test(word)) {
+    //validate word using helper lper function
+    if (!isValidWord(req.body.word)) {
         return res.status(400).json({
             error: 'The word must contain exactly five letters.',
         });
     }
+
+    const word = normalizeWord(req.body.word);
+
     //title validation
     if (typeof req.body.title !== 'string'
         || !req.body.title.trim()
@@ -116,6 +109,9 @@ const createPuzzle = async (req, res) => {
 };
 
 module.exports = {
+    puzzlePage,
+    aboutPage,
+    notFoundPage,
     createPuzzle,
     getMyPuzzles,
     checkGuess,
