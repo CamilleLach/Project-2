@@ -429,7 +429,6 @@ const RandomPuzzle = () => {
 
             {game && (
                 <div>
-                    <h3>Random Puzzle</h3>
 
                     <p>Guesses remaining: {6 - game.guesses.length}</p>
 
@@ -458,15 +457,15 @@ const App = () => {
 
     return (
         <div>
-            <nav>
-                <button type="button" onClick={() => {
+            <nav className="gameNav">
+                <button className={!showRandom ? 'active' : ''} type="button" onClick={() => {
                     setShowRandom(false);
                     setSelectedPuzzle(null);
                 }}>
                     My Puzzles
                 </button>
 
-                <button type="button" onClick={() => {
+                <button className={showRandom ? 'active' : ''} type="button" onClick={() => {
                     setShowRandom(true);
                     setSelectedPuzzle(null);
                 }}>
@@ -482,7 +481,7 @@ const App = () => {
                     returnToList={() => setSelectedPuzzle(null)}
                 />
             ) : (
-                <>
+                <div className="puzzleLayout">
                     <PuzzleForm
                         triggerReload={() => setReloadPuzzles(!reloadPuzzles)}
                     />
@@ -490,7 +489,7 @@ const App = () => {
                         reloadPuzzles={reloadPuzzles}
                         selectPuzzle={setSelectedPuzzle}
                     />
-                </>
+                </div>
             )}
         </div>
     );
