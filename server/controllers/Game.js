@@ -3,9 +3,48 @@ const wordList = require('../wordList');
 const { checkWord } = require('../wordleLogic');
 const { validateGuess } = require('../validation');
 
-const { Game } = models;
+const Game = models.Game;
+const Account = models.Account;
 
+//counts the number of random games played (for premium function)
+const countDailyGames = async (playerId) => {
+    const startOfDay = new Date(); //current time
+    startOfDay.setUTCHours(0, 0, 0, 0);
 
+    return Game.countDocuments({ //return number of matching games in that day
+        player: playerId,
+        createdAt: { $gte: startOfDay },
+    });
+};
+
+//gets player info and number of games remaining
+const getGameStatus = async (req, res) => {
+    try {
+        const account = await Account.findById(req.session.account._id).exec();
+
+        if (!account) {
+            return res.status(404).json({
+                error: 'Account not found!',
+            });
+        }
+
+        const gamesPlayed = await countDailyGames(account._id);
+
+        return res.status(200).json({
+            isPremium: account.isPremium,
+            gamesPlayed,
+            gamesRemaining: account.isPremium
+                ? null
+                : Math.max(0, 5 - gamesPlayed),
+        });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({
+            error: 'An error occurred!',
+        });
+    }
+};
 
 //starts a new random game. selects a random word and saves it to MongoDB
 const startRandomGame = async (req, res) => {
@@ -23,6 +62,24 @@ const startRandomGame = async (req, res) => {
     };
 
     try {
+        const account = await Account.findById(req.session.account._id).exec();
+
+        if (!account) {
+            return res.status(404).json({
+                error: 'Account not found!',
+            });
+        }
+
+        //limits free accounts to 5 games a day
+        if (!account.isPremium) {
+            const gamesPlayed = await countDailyGames(account._id);
+
+            if (gamesPlayed >= 5) {
+                return res.status(403).json({
+                    error: 'Daily game limit reached. Upgrade to Premium to play unlimited random games.',
+                });
+            }
+        }
         //creates and saves new game in MongoDB
         const newGame = new Game(gameData);
         await newGame.save();
@@ -104,4 +161,5 @@ const checkRandomGuess = async (req, res) => {
 module.exports = {
     startRandomGame,
     checkRandomGuess,
+    getGameStatus,
 };

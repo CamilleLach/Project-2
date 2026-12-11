@@ -6,6 +6,7 @@ module.exports = {
     entry: {
         app: './client/puzzle.jsx',
         login: './client/login.jsx',
+        account: './client/account.jsx',
     },
     mode: 'production',
     watchOptions: {

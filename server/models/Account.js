@@ -33,6 +33,10 @@ const AccountSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  isPremium: { //premium
+    type: Boolean,
+    default: false,
+  },
   createdDate: {
     type: Date,
     default: Date.now,
@@ -43,6 +47,7 @@ const AccountSchema = new mongoose.Schema({
 AccountSchema.statics.toAPI = (doc) => ({
   username: doc.username,
   _id: doc._id,
+  isPremium: doc.isPremium,
 });
 
 // Helper function to hash a password
@@ -70,6 +75,26 @@ AccountSchema.statics.authenticate = async (username, password, callback) => {
   } catch (err) {
     return callback(err);
   }
+};
+
+//verify password and update password with a new one
+AccountSchema.statics.changePassword = async (accountId, currentPass, newPass) => {
+  const account = await AccountModel.findById(accountId).exec();
+
+  if (!account) {
+    return false;
+  }
+
+  const match = await bcrypt.compare(currentPass, account.password); //is the current password correct
+
+  if (!match) {
+    return false;
+  }
+
+  account.password = await AccountModel.generateHash(newPass); //new password
+  await account.save();
+
+  return true;
 };
 
 AccountModel = mongoose.model('Account', AccountSchema);

@@ -24,6 +24,13 @@ const router = (app) => {
 
     app.get('/', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
     
+    app.get('/account', mid.requiresLogin, controllers.Account.accountPage);
+    app.post('/changePassword', mid.requiresSecure, mid.requiresLogin, controllers.Account.changePassword);
+
+    app.get('/getAccount', mid.requiresLogin, controllers.Account.getAccount);
+    app.post('/togglePremium', mid.requiresLogin, controllers.Account.togglePremium);
+    app.get('/getGameStatus', mid.requiresLogin, controllers.Game.getGameStatus);
+
     app.use(controllers.Puzzle.notFoundPage);
 };
 

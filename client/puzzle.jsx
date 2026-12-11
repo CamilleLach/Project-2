@@ -289,6 +289,29 @@ const RandomPuzzle = () => {
     //stores answer
     const [answer, setAnswer] = useState('');
 
+    //number of games played
+    const [gameStatus, setGameStatus] = React.useState(null);
+
+    //gets daily game limit and membership status
+    const loadGameStatus = async () => {
+        try {
+            const response = await fetch('/getGameStatus');
+            const data = await response.json();
+
+            if (!response.ok) {
+                setMessage(data.error);
+                return;
+            }
+
+            setGameStatus(data);
+        } catch (err) {
+            setMessage('Unable to load game status.');
+        }
+    };
+    React.useEffect(() => {
+        loadGameStatus();
+    }, []);
+
     //start new random game
     const startGame = async () => {
         try {
@@ -308,6 +331,8 @@ const RandomPuzzle = () => {
             setGuess('');
             setGuesses([]);
             setAnswer('');
+
+            loadGameStatus();
         } catch (err) {
             setMessage('Error starting random game.');
         }
@@ -374,9 +399,27 @@ const RandomPuzzle = () => {
         <div className="randomPuzzle">
             <h2>Random Word Game</h2>
 
-            <p>Play unlimited randomly generated puzzles</p>
+            <p>Play randomly generated puzzles.</p>
 
-            <button type="button" onClick={startGame}>
+            {gameStatus && (
+                <div className="gameStatus">
+                    {gameStatus.isPremium ? (
+                        <p>Premium Membership: Unlimited games</p>
+                    ) : (
+                        <>
+                            <p>
+                                Daily games remaining: {gameStatus.gamesRemaining}/5
+                            </p>
+                            <a href="/account">Upgrade to Premium for unlimited games.</a>
+                        </>
+                    )}
+                </div>
+            )}
+            <button 
+                type="button" 
+                onClick={startGame}
+                disabled={gameStatus && gameStatus.gamesRemaining === 0} //disable game button if there are no more games left.
+            >
                 {game ? 'New Random Puzzle' : 'Start Random Puzzle'}
             </button>
 
