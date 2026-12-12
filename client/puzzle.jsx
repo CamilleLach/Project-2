@@ -1,3 +1,4 @@
+//the main gameplay interface and react components for creating custom and random puzzles, playing the games, and displaying the related information. 
 
 const helper = require('./helper.js');
 const React = require('react');
@@ -358,7 +359,7 @@ const RandomPuzzle = () => {
             setMessage('Unable to load game status.');
         }
     };
-    React.useEffect(() => {
+    useEffect(() => {
         loadGameStatus();
     }, []);
 

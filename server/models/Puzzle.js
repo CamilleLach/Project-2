@@ -1,3 +1,4 @@
+//defines the puzzle schema
 
 const mongoose = require('mongoose');
 

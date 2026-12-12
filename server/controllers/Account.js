@@ -1,3 +1,5 @@
+//handling account creation, login, logout password changes and premium membership
+
 
 const models = require('../models');
 const Account = models.Account;
@@ -71,6 +73,11 @@ const signup = async (req, res) => {
         if (err.code === 11000) {
             return res.status(400).json({
                 error: 'Username already in use!',
+            });
+        }
+        if (err.name === 'ValidationError') {
+            return res.status(400).json({
+                error: 'Invalid username!',
             });
         }
 

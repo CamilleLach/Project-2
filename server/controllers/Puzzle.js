@@ -1,3 +1,4 @@
+//creating custom puzzles, checking custom puzzle guesses. renders the main, about, and 404 pages
 
 const models = require('../models');
 const Puzzle = models.Puzzle;

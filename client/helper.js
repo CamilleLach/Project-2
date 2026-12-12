@@ -1,4 +1,4 @@
-
+//reusable functions
 const handleError = (message) => {
     document.getElementById('errorMessage').textContent = message;
     document.getElementById('messageBox').classList.remove('hidden');

@@ -1,3 +1,5 @@
+//creating random games, checking guesses and calculating statistcis
+
 const models = require('../models');
 const wordList = require('../wordList');
 const { checkWord } = require('../wordleLogic');

@@ -1,3 +1,4 @@
+//defines the game schema.
 
 const mongoose = require('mongoose');
 

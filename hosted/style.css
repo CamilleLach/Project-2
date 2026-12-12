@@ -1,4 +1,4 @@
-/* css variables for colors */
+/* css variables for colors and radius */
 
 :root {
     --background: #f4f6f8;
@@ -621,63 +621,63 @@ body>nav a {
     .mainForm h3 {
         font-size: 1.4rem;
     }
-        .gameNav {
-            gap: 12px;
-            margin-bottom: 24px;
-        }
+    .gameNav {
+        gap: 12px;
+        margin-bottom: 24px;
+    }
 
-        .gameNav button {
-            flex: 1;
-            width: 0;
-            min-width: 0;
-            height: 75px;
-            padding: 10px;
-            font-size: 0.95rem;
-        }
+    .gameNav button {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        height: 75px;
+        padding: 10px;
+        font-size: 0.95rem;
+    }
 
-        .puzzleCreator,
-        .myPuzzles {
-            padding: 20px;
-        }
-    
-        .puzzleCard {
-            padding: 16px;
-        }
-    
-        .puzzleCard button {
-            width: 100%;
-        }
-        .accountPage {
-            gap: 16px;
-        }
+    .puzzleCreator,
+    .myPuzzles {
+        padding: 20px;
+    }
 
-        .premiumAccount,
-        .accountPage .mainForm {
-            padding: 20px;
-        }
+    .puzzleCard {
+        padding: 16px;
+    }
 
-        .premiumAccount h2 {
-            font-size: 1.4rem;
-        }
-        #about,
-        #notFound {
-            width: calc(100% - 32px);
-            margin: 20px auto;
-            padding: 20px;
-        }
+    .puzzleCard button {
+        width: 100%;
+    }
+    .accountPage {
+        gap: 16px;
+    }
 
-        #notFound h1 {
-            font-size: 1.6rem;
-        }
-        .statisticsGrid {
-            grid-template-columns: repeat(2, 1fr);
-        }
+    .premiumAccount,
+    .accountPage .mainForm {
+        padding: 20px;
+    }
 
-        .statCard {
-            padding: 12px;
-        }
+    .premiumAccount h2 {
+        font-size: 1.4rem;
+    }
+    #about,
+    #notFound {
+        width: calc(100% - 32px);
+        margin: 20px auto;
+        padding: 20px;
+    }
 
-        .statCard h3 {
-            font-size: 24px;
-        }
+    #notFound h1 {
+        font-size: 1.6rem;
+    }
+    .statisticsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .statCard {
+        padding: 12px;
+    }
+
+    .statCard h3 {
+        font-size: 24px;
+    }
 }
