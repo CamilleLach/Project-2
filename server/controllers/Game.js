@@ -157,9 +157,45 @@ const checkRandomGuess = async (req, res) => {
         return res.status(500).json({ error: 'Error checking random guess!' });
     }
 };
+//gets statistics for the players completed random games
+const getStatistics = async (req, res) => {
+    try {
+        const games = await Game.find({
+            player: req.session.account._id,
+            completed: true,
+        }).lean().exec();
+
+        const played = games.length; 
+        let won = 0;
+        const guessDistribution = [0, 0, 0, 0, 0, 0];
+
+        //counts wins and guesses needed to win
+        games.forEach((game) => {
+            if (game.won) {
+                won++;
+                guessDistribution[game.guesses.length - 1]++;
+            }
+        });
+
+        const lost = played - won;
+        const winRate = played > 0 ? Math.round((won / played) * 100) : 0; //percent win rate
+
+        return res.status(200).json({
+            played,
+            won,
+            lost,
+            winRate,
+            guessDistribution,
+        });
+    } catch (err) {
+        console.log(err);
+        return res.status(500).json({ error: 'An error occurred!' });
+    }
+};
 
 module.exports = {
     startRandomGame,
     checkRandomGuess,
     getGameStatus,
+    getStatistics,
 };

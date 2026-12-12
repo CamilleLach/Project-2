@@ -1,31 +1,8 @@
 
+const helper = require('./helper.js');
 const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
-
-//makes a word all upper case and removes blank space
-const normalizeWord = (word) => word.trim().toUpperCase();
-
-//checks whether a word contains exactly 5 letters
-const isValidWord = (word) => {
-    return typeof word === 'string'
-        && /^[A-Za-z]{5}$/.test(word.trim());
-};
-
-//sends a POST request and returns the response and its data
-const sendPost = async (url, body = {}) => {
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-    });
-
-    const data = await response.json();
-
-    return { response, data };
-};
 
 //Form for creating a new puzzle
 const PuzzleForm = (props) => {
@@ -37,20 +14,18 @@ const PuzzleForm = (props) => {
         //get values entered into the form
         const word = e.target.querySelector('#puzzleWord').value;
         const title = e.target.querySelector('#puzzleTitle').value;
-        const isPublic = e.target.querySelector('#isPublic').checked;
 
         //checks that the word contains exactly 5 letters
-        if (!isValidWord(word)) {
+        if (!helper.isValidWord(word)) {
             setMessage('Please enter exactly five letters.');
             return;
         }
 
         try {
             //sends new puzzle information to the server
-            const { response, data } = await sendPost('/createPuzzle', {
+            const { response, data } = await helper.postJSON('/createPuzzle', {
                 title,
-                word: normalizeWord(word),
-                isPublic,
+                word: helper.normalizeWord(word),
             });
 
             if (response.ok) {
@@ -68,7 +43,7 @@ const PuzzleForm = (props) => {
     return (
         <section className="puzzleCreator">
             <h2>Create a Puzzle</h2>
-            <p>Enter a five letter word for other players to guess.</p>
+            <p>Enter a five letter word to guess.</p>
 
             <form onSubmit={handleSubmit}>
                 <label htmlFor="puzzleTitle">Puzzle Title:</label>
@@ -87,14 +62,6 @@ const PuzzleForm = (props) => {
                     placeholder="APPLE"
                     required
                 />
-                <label htmlFor="isPublic">
-                    <input
-                        id="isPublic"
-                        type="checkbox"
-                        defaultChecked
-                    />
-                    Make this puzzle public
-                </label>
 
                 <button type="submit">Create Puzzle</button>
             </form>
@@ -138,7 +105,6 @@ const MyPuzzles = (props) => {
                         <div key={puzzle._id} className="puzzleCard">
                             <h3>{puzzle.title || 'Untitled Puzzle'}</h3>
                             <p>Created: {new Date(puzzle.createdAt).toLocaleDateString()}</p>
-                            <p>{puzzle.isPublic ? 'Public' : 'Private'}</p>
                             <p>ID: {puzzle._id}</p>
 
                             <button type="button" onClick={() => props.selectPuzzle(puzzle)}>
@@ -153,42 +119,45 @@ const MyPuzzles = (props) => {
 };
 
 //displays guesses for games using specific colors. reused by both custom puzzles and random
-const GuessGrid = ({ guesses }) => (
-    <div className="guessGrid">
-        {guesses.map((item, index) => (
-            <div key={index} className="guessRow">
-                {item.word.split('').map((letter, i) => ( //split guess into individual letters
-                    <span
-                        key={i}
-                        className={`guessTile ${item.result[i]}`} //so class can be "guessTile correct" so the CSS can be used properly
-                    >
-                        {letter}
-                    </span>
-                ))}
-            </div>
-        ))}
-    </div>
-);
+const GuessGrid = (props) => {
+    return (
+        <div className="guessGrid">
+            {props.guesses.map((item, index) => (
+                <div key={index} className="guessRow">
+                    {item.word.split('').map((letter, i) => ( //split guess into individual letters
+                        <span
+                            key={i}
+                            className={`guessTile ${item.result[i]}`} //so class can be "guessTile correct" so the CSS can be used properly
+                        >
+                            {letter}
+                        </span>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+};
 
 //input form. reused by both custom puzzles and random
-const GuessForm = ({ guess, setGuess, handleGuess, disabled }) => (
-    <form onSubmit={handleGuess}>
-        <input
-            type="text"
-            value={guess}
-            onChange={(e) => setGuess(e.target.value)}
-            maxLength="5"
-            placeholder="Enter a guess"
-            disabled={disabled}
-            required
-        />
+const GuessForm = (props) => {
+    return (
+        <form onSubmit={props.handleGuess}>
+            <input
+                type="text"
+                value={props.guess}
+                onChange={(e) => props.setGuess(e.target.value.toUpperCase())}
+                maxLength="5"
+                placeholder="Enter a guess"
+                disabled={props.disabled}
+                required
+            />
 
-        <button type="submit" disabled={disabled}>
-            Guess
-        </button>
-    </form>
-);
-
+            <button type="submit" disabled={props.disabled}>
+                Guess
+            </button>
+        </form>
+    );
+};
 
 //the actual guessing game
 const PuzzleGame = (props) => {
@@ -204,16 +173,16 @@ const PuzzleGame = (props) => {
         e.preventDefault();
 
         //validates guess
-        if (!isValidWord(guess)) {
+        if (!helper.isValidWord(guess)) {
             setMessage('Please enter exactly five letters.');
             return;
         }
 
-        const wordGuess = normalizeWord(guess);
+        const wordGuess = helper.normalizeWord(guess);
 
         try {
             //send the guess to the server
-            const { response, data } = await sendPost('/checkGuess', {
+            const { response, data } = await helper.postJSON('/checkGuess', {
                 puzzleId: props.puzzle._id,
                 guess: wordGuess,
             });
@@ -272,6 +241,84 @@ const PuzzleGame = (props) => {
         </section>
     );
 };
+//displays player statistics for random games 
+const Statistics = (props) => {
+    const [statistics, setStatistics] = useState(null);
+    const [message, setMessage] = useState('');
+
+    useEffect(() => {
+        const loadStatistics = async () => {
+            try {
+                const response = await fetch('/getStatistics');
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setMessage(data.error);
+                    return;
+                }
+
+                setStatistics(data);
+                setMessage('');
+            } catch (err) {
+                setMessage('Unable to load statistics!');
+            }
+        };
+
+        loadStatistics();
+    }, [props.reloadStatistics]);
+
+    if (!statistics) {
+        return <p>{message || 'Loading statistics'}</p>;
+    }
+
+    return (
+        <section className="statistics">
+            <h2>Statistics</h2>
+            <p>Completed random games</p>
+
+            <div className="statisticsGrid">
+                <div className="statCard">
+                    <h3>{statistics.played}</h3>
+                    <p>Played</p>
+                </div>
+
+                <div className="statCard">
+                    <h3>{statistics.won}</h3>
+                    <p>Won</p>
+                </div>
+
+                <div className="statCard">
+                    <h3>{statistics.lost}</h3>
+                    <p>Lost</p>
+                </div>
+
+                <div className="statCard">
+                    <h3>{statistics.winRate}%</h3>
+                    <p>Win Rate</p>
+                </div>
+            </div>
+
+            <h3>Guess Distribution</h3>
+
+            <div className="guessDistribution">
+                {statistics.guessDistribution.map((count, index) => (
+                    <div className="distributionRow" key={index}>
+                        <span>{index + 1}</span>
+                        <div className="distributionBar"
+                            style={{
+                                width: `${(count / Math.max(1, ...statistics.guessDistribution)) * 100}%`, //makes each bar the width corresponding with the guesses
+                            }}
+                        >
+                            {count}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            <p>{message}</p>
+        </section>
+    );
+};
 
 //lets users start a random game
 const RandomPuzzle = () => {
@@ -290,7 +337,10 @@ const RandomPuzzle = () => {
     const [answer, setAnswer] = useState('');
 
     //number of games played
-    const [gameStatus, setGameStatus] = React.useState(null);
+    const [gameStatus, setGameStatus] = useState(null);
+
+    //statistics
+    const [reloadStatistics, setReloadStatistics] = useState(false);
 
     //gets daily game limit and membership status
     const loadGameStatus = async () => {
@@ -316,7 +366,7 @@ const RandomPuzzle = () => {
     const startGame = async () => {
         try {
             //ra new random game from the server
-            const { response, data } = await sendPost('/startRandomGame');
+            const { response, data } = await helper.postJSON('/startRandomGame');
 
             if (!response.ok) {
                 setMessage(data.error || 'Could not start a game.');
@@ -343,12 +393,12 @@ const RandomPuzzle = () => {
         e.preventDefault();
 
         //validates and normalizes guess
-        if (!isValidWord(guess)) {
+        if (!helper.isValidWord(guess)) {
             setMessage('Please enter exactly five letters.');
             return;
         }
 
-        const wordGuess = normalizeWord(guess);
+        const wordGuess = helper.normalizeWord(guess);
 
         //prevent guessing if there is no game or it is finished
         if (!game || game.completed) {
@@ -357,7 +407,7 @@ const RandomPuzzle = () => {
 
         try {
             //send guess to the server
-            const { response, data } = await sendPost('/checkRandomGuess', {
+            const { response, data } = await helper.postJSON('/checkRandomGuess', {
                 gameId: game._id,
                 guess: wordGuess,
             });
@@ -378,6 +428,10 @@ const RandomPuzzle = () => {
 
             //update game
             setGame(data.game);
+            //refreshes statistics
+            if (data.game.completed) {
+                setReloadStatistics(!reloadStatistics);
+            }
             setGuess('');
 
             //display messages
@@ -445,6 +499,7 @@ const RandomPuzzle = () => {
 
                 </div>
             )}
+            <Statistics reloadStatistics={reloadStatistics} />
 
         </div>
     );

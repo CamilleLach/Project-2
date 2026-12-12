@@ -44,7 +44,7 @@ redisClient.connect().then(() => {
         store: new RedisStore({
             client: redisClient,
         }),
-        secret: process.env.SESSION_SECRET || 'Domo Arigato',
+        secret: process.env.SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
     }));

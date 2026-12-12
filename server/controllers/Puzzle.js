@@ -1,6 +1,8 @@
 
 const models = require('../models');
-const { Puzzle } = models;
+const Puzzle = models.Puzzle;
+
+
 const { checkWord } = require('../wordleLogic');
 const { normalizeWord, isValidWord, validateGuess } = require('../validation');
 const puzzlePage = (req, res) => res.render('app'); //renders main page
@@ -17,7 +19,7 @@ const getMyPuzzles = async (req, res) => {
 
     try {
         //using select so the word isn't included, so users can't cheat by inspecting and looking at the data
-        const docs = await Puzzle.find(query).select('title isPublic createdAt').lean().exec();
+        const docs = await Puzzle.find(query).select('title createdAt').lean().exec();
 
         return res.json({ puzzles: docs });
     } catch (err) {
@@ -45,8 +47,8 @@ const checkGuess = async (req, res) => {
             return res.status(404).json({ error: 'Puzzle not found!' });
         }
 
-        //checks whether the puzzle belongs to the user logged in or the puzzle is public
-        if (!puzzle.isPublic && puzzle.owner.toString() !== req.session.account._id.toString()) {
+        //checks whether the puzzle belongs to the user logged in
+        if (puzzle.owner.toString() !== req.session.account._id.toString()) {
             return res.status(403).json({ error: 'You cannot play this puzzle!' });
         }
 
@@ -69,7 +71,7 @@ const checkGuess = async (req, res) => {
 
 //creates a 5 letter word puzzle
 const createPuzzle = async (req, res) => {
-    //validate word using helper lper function
+    //validate word using helper function
     if (!isValidWord(req.body.word)) {
         return res.status(400).json({
             error: 'The word must contain exactly five letters.',
@@ -88,7 +90,6 @@ const createPuzzle = async (req, res) => {
         title: req.body.title,
         word,
         owner: req.session.account._id,
-        isPublic: req.body.isPublic !== false && req.body.isPublic !== 'false',
     };
 
     //create puzzle

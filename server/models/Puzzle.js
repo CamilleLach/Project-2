@@ -28,11 +28,6 @@ const PuzzleSchema = new mongoose.Schema({
         ref: 'Account',
     },
 
-    isPublic: {
-        type: Boolean,
-        default: true,
-    },
-
     createdAt: {
         type: Date,
         default: Date.now,
@@ -43,7 +38,6 @@ const PuzzleSchema = new mongoose.Schema({
 PuzzleSchema.statics.toAPI = (doc) => ({
     _id: doc._id,
     title: doc.title,
-    isPublic: doc.isPublic,
     createdAt: doc.createdAt,
 });
 

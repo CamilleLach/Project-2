@@ -1,5 +1,6 @@
 const helper = require('./helper.js');
 const React = require('react');
+const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
 
 //handles password changes
@@ -67,14 +68,13 @@ const PasswordChangeForm = () => {
     );
 };
 
-//diplsya and manage premium account status
+//display and manage premium account status
 const PremiumAccount = () => {
-    const [isPremium, setIsPremium] = React.useState(false);
-    const [message, setMessage] = React.useState('');
-    const [loading, setLoading] = React.useState(true);
+    const [isPremium, setIsPremium] = useState(false);
+    const [message, setMessage] = useState('');
 
     //retrieve current status
-    React.useEffect(() => {
+    useEffect(() => {
         const loadAccount = async () => {
             try {
                 const response = await fetch('/getAccount');
@@ -86,7 +86,6 @@ const PremiumAccount = () => {
                 }
 
                 setIsPremium(data.account.isPremium);
-                setLoading(false);
             } catch (err) {
                 setMessage('Unable to load account information.');
             }

@@ -7,7 +7,7 @@ const normalizeWord = (word) => word.trim().toUpperCase();
 //checks whether a word is exactly 5 letters (not any other character)
 const isValidWord = (word) => {
     return typeof word === 'string'
-        && /^[A-Za-z]{5}$/.test(word.trim());
+        && /^[A-Za-z]{5}$/.test(word.trim()); //from geeksforgeeks.org, specific credit in documentation. 
 };
 
 //validates the guess and id for both puzzle types

@@ -500,6 +500,76 @@ body>nav a {
 
 #notFound a:hover {
     background-color: var(--primary-hover);
+
+}
+
+/* player statistics */
+
+.statistics {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 2px solid var(--border);
+}
+
+.statistics h2 {
+    text-align: center;
+}
+
+.statisticsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.statCard {
+    background-color: var(--background);
+    border-radius: var(--radius);
+    padding: 16px 8px;
+    text-align: center;
+}
+
+.statCard h3 {
+    font-size: 28px;
+    color: var(--primary);
+    margin: 0;
+}
+
+.statCard p {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 4px 0 0;
+}
+
+.guessDistribution {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.distributionRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.distributionRow span {
+    width: 16px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.distributionBar {
+    background-color: var(--primary);
+    color: white;
+    border-radius: 4px;
+    padding: 4px 8px;
+    min-width: 30px;
+    text-align: right;
+    font-weight: bold;
+    box-sizing: border-box;
+    flex-shrink: 1;
 }
 
 /* mobile layout */
@@ -515,7 +585,7 @@ body>nav a {
 }
 
 @media (max-width: 600px) {
-    body>nav {
+    body > nav {
         justify-content: center;
         gap: 12px;
         padding: 16px;
@@ -598,5 +668,16 @@ body>nav a {
 
         #notFound h1 {
             font-size: 1.6rem;
+        }
+        .statisticsGrid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .statCard {
+            padding: 12px;
+        }
+
+        .statCard h3 {
+            font-size: 24px;
         }
 }

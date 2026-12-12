@@ -8,16 +8,24 @@ const hideError = () => {
     document.getElementById('messageBox').classList.add('hidden');
 };
 
-const sendPost = async (url, data, handler) => {
+//sends a post request and returns the response and its data
+const postJSON = async (url, body = {}) => {
     const response = await fetch(url, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(body),
     });
 
-    const result = await response.json();
+    const data = await response.json();
+
+    return { response, data };
+};
+
+//handles post requests for login and account pages
+const sendPost = async (url, data, handler) => {
+    const { data: result } = await postJSON(url, data);
 
     hideError();
 
@@ -34,8 +42,20 @@ const sendPost = async (url, data, handler) => {
     }
 };
 
+//makes a word uppercase and removes surrounding whitespace
+const normalizeWord = (word) => word.trim().toUpperCase();
+
+//checks whether a word contains exactly five letters
+const isValidWord = (word) => {
+    return typeof word === 'string'
+        && /^[A-Za-z]{5}$/.test(word.trim());
+};
+
 module.exports = {
     handleError,
-    sendPost,
     hideError,
+    sendPost,
+    postJSON,
+    normalizeWord,
+    isValidWord,
 };
